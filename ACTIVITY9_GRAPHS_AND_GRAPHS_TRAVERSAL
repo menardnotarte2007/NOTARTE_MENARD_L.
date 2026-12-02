@@ -1,0 +1,156 @@
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedList;
+import java.util.List;
+import java.util.Queue;
+import java.util.Stack;
+
+public class Graph {
+    // Part 2, Step 1: Private fields for vertex count and adjacency list
+    private int V;
+    private List<List<Integer>> adj;
+
+    // Part 2, Step 2: Constructor initializing V separate empty neighbor lists
+    public Graph(int V) {
+        this.V = V;
+        this.adj = new ArrayList<>(V);
+        for (int i = 0; i < V; i++) {
+            // Create a fresh list inside the loop so vertices do not share a reference
+            this.adj.add(new ArrayList<>());
+        }
+    }
+
+    // Part 2, Step 3: Add an undirected edge between u and v
+    public void addEdge(int u, int v) {
+        adj.get(u).add(v);
+        // Remove the line below if you want to convert this into a directed graph
+        adj.get(v).add(u);
+    }
+
+    // Part 2, Step 4: Return the neighbor list of vertex u
+    public List<Integer> neighbors(int u) {
+        return adj.get(u);
+    }
+
+    // Helper method for Test A: Print the full adjacency list
+    public void printAdjacencyList() {
+        System.out.println("--- Adjacency List ---");
+        for (int u = 0; u < V; u++) {
+            System.out.println(u + ": " + neighbors(u));
+        }
+    }
+
+    // Part 3, Step 1: Public entry point for Recursive DFS
+    public void dfsFrom(int start) {
+        boolean[] visited = new boolean[V]; // Defaults to all false
+        System.out.print("Recursive DFS from " + start + ": ");
+        dfsRecursiveHelper(start, visited);
+        System.out.println();
+    }
+
+    // Part 3, Step 2: Recursive DFS helper method
+    private void dfsRecursiveHelper(int u, boolean[] visited) {
+        visited[u] = true; // Mark current vertex as visited
+        System.out.print(u + " "); // Print immediately to show visit order
+
+        // Explore each neighbor in stored order
+        for (int v : neighbors(u)) {
+            if (!visited[v]) {
+                dfsRecursiveHelper(v, visited);
+            }
+        }
+    }
+
+    // Part 4, Steps 1–3: Iterative DFS using an explicit stack
+    public void dfsIterative(int start) {
+        boolean[] visited = new boolean[V];
+        Stack<Integer> stack = new Stack<>();
+        stack.push(start);
+
+        System.out.print("Iterative DFS from " + start + ": ");
+        while (!stack.isEmpty()) {
+            int u = stack.pop();
+
+            // Skip if already visited
+            if (visited[u]) {
+                continue;
+            }
+
+            visited[u] = true;
+            System.out.print(u + " ");
+
+            // Push unvisited neighbors in reverse order so the smallest/first neighbor is popped next
+            List<Integer> nbrs = neighbors(u);
+            for (int i = nbrs.size() - 1; i >= 0; i--) {
+                int v = nbrs.get(i);
+                if (!visited[v]) {
+                    stack.push(v);
+                }
+            }
+        }
+        System.out.println();
+    }
+
+    // Part 5, Steps 1–4: Breadth-First Search computing distances and parents
+    public void bfs(int start) {
+        boolean[] visited = new boolean[V];
+        int[] distance = new int[V];
+        int[] parent = new int[V];
+
+        // Initialize distance and parent arrays to -1
+        Arrays.fill(distance, -1);
+        Arrays.fill(parent, -1);
+
+        // Set up start vertex and mark visited BEFORE enqueueing
+        visited[start] = true;
+        distance[start] = 0;
+
+        Queue<Integer> queue = new LinkedList<>();
+        queue.add(start);
+
+        System.out.print("BFS from " + start + ": ");
+        while (!queue.isEmpty()) {
+            int u = queue.remove();
+            System.out.print(u + " ");
+
+            for (int v : neighbors(u)) {
+                if (!visited[v]) {
+                    // Mark visited at enqueue time to prevent duplicate queue entries
+                    visited[v] = true;
+                    distance[v] = distance[u] + 1;
+                    parent[v] = u;
+                    queue.add(v);
+                }
+            }
+        }
+        System.out.println();
+        System.out.println("Distances from " + start + ": " + Arrays.toString(distance));
+        System.out.println("Parents:            " + Arrays.toString(parent));
+    }
+
+    // Part 2, Step 5 & Part 3, Step 3: Main method for testing
+    public static void main(String[] args) {
+        // NOTE: Replace V and addEdge calls below with your exact graph from Part 1
+        Graph g = new Graph(6);
+        g.addEdge(0, 1);
+        g.addEdge(0, 2);
+        g.addEdge(1, 3);
+        g.addEdge(1, 4);
+        g.addEdge(2, 4);
+        g.addEdge(3, 5);
+        g.addEdge(4, 5);
+
+        // Test A: Verify adjacency list
+        g.printAdjacencyList();
+        System.out.println();
+
+        // Test Part 3: Recursive DFS
+        g.dfsFrom(0);
+
+        // Test Part 4: Iterative DFS
+        g.dfsIterative(0);
+
+        // Test Part 5: BFS
+        g.bfs(0);
+    }
+}
